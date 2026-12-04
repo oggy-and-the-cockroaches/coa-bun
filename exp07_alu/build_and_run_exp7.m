@@ -113,6 +113,7 @@ save_system(modelName, modelPath);
 
 % Test all 8 combinations (000..111)
 opNames = {'AND', 'OR', 'XOR', 'NOT', 'Addition', 'Subtraction', 'Multiplication', 'Division'};
+expectedALU = [0, 7, 7, 251, 7, 1, 12, 1];
 fprintf('\n=== Experiment 7: ALU Verification (A = 4, B = 3) ===\n');
 fprintf('S2 | S1 | S0 | Addr | Operation      | Decimal | 8-bit Binary\n');
 fprintf('---+----+----+------+----------------+---------+-------------\n');
@@ -125,6 +126,7 @@ for addr = 0:7
     set_param([modelName '/S0'], 'Value', num2str(s0));
     simOut = sim(modelName);
     val = double(simOut.logsout.getElement('ALU_Out').Values.Data(end));
+    assert(val == expectedALU(addr + 1), 'Exp 7 ALU mismatch at opcode %d', addr);
     fprintf('%-2d | %-2d | %-2d | %-4d | %-14s | %-7d | %s\n', ...
         s2, s1, s0, addr, opNames{addr+1}, val, dec2bin(val, 8));
 end

@@ -122,6 +122,14 @@ tests = {
 fprintf('\n=== Experiment 5: Basic I/O Interface ===\n');
 fprintf('S.No | A1 | A0 | Data Input  | Control | Output Display\n');
 fprintf('-----+----+----+-------------+---------+----------------\n');
+expectedIO = {
+    [1 1 0 0];
+    [0 0 1 1];
+    [1 0 1 0];
+    [0 1 0 1];
+    [1 1 1 0];
+    [0 0 0 0];
+};
 for k = 1:size(tests, 1)
     set_param([modelName '/A1'], 'Value', num2str(tests{k,1}));
     set_param([modelName '/A0'], 'Value', num2str(tests{k,2}));
@@ -130,7 +138,8 @@ for k = 1:size(tests, 1)
     end
     set_param([modelName '/Control_input'], 'Value', num2str(tests{k,4}));
     simOut = sim(modelName);
-    y = simOut.logsout.getElement('IO_Out').Values.Data(end, :);
+    y = double(simOut.logsout.getElement('IO_Out').Values.Data(end, :));
+    assert(isequal(y, expectedIO{k}), 'Exp 5 I/O mismatch at case %d', k);
     fprintf('%-4d | %-2d | %-2d | %-11s | %-7d | [%d %d %d %d]\n', ...
         k, tests{k,1}, tests{k,2}, tests{k,3}, tests{k,4}, y(1), y(2), y(3), y(4));
 end

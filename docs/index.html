@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COA Lab Simulator (CSEL204) — Experiments 1–8</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Experiments Navigation">
+      <div class="brand">
+        <div class="brand-badge">COA</div>
+        <div>
+          <h1>CSEL204 Lab</h1>
+          <p>Interactive Hardware Simulator</p>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-btn active" data-exp="exp1"><span>01</span> 4-bit PIPO Register</button>
+        <button class="nav-btn" data-exp="exp2"><span>02</span> Common Bus System</button>
+        <button class="nav-btn" data-exp="exp3"><span>03</span> Main Memory RAM &amp; ROM</button>
+        <button class="nav-btn" data-exp="exp4"><span>04</span> Cache Memory Mapping</button>
+        <button class="nav-btn" data-exp="exp5"><span>05</span> Basic I/O Interface</button>
+        <button class="nav-btn" data-exp="exp6"><span>06</span> Interrupt-Driven I/O</button>
+        <button class="nav-btn" data-exp="exp7"><span>07</span> 8-Operation ALU</button>
+        <button class="nav-btn" data-exp="exp8"><span>08</span> Booth's Multiplier</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button id="run-selftest-btn" class="btn btn-accent full-width">Run All Self-Tests</button>
+        <div id="selftest-status" class="selftest-status">8/8 suites ready</div>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <!-- EXP 1 -->
+      <section id="exp1" class="exp-panel active">
+        <header class="panel-header">
+          <div>
+            <span class="pill">Experiment 1</span>
+            <h2>4-bit Parallel-In Parallel-Out (PIPO) Register</h2>
+            <p>4 D Flip-Flops with synchronous rising-edge clock (CLK) and asynchronous active-low clear (!CLR).</p>
+          </div>
+          <div class="presets">
+            <button class="btn btn-sm" data-pipo="1011,1">1011 (CLR=1)</button>
+            <button class="btn btn-sm" data-pipo="0110,1">0110 (CLR=1)</button>
+            <button class="btn btn-sm" data-pipo="1111,1">1111 (CLR=1)</button>
+            <button class="btn btn-sm" data-pipo="1011,0">1011 (CLR=0)</button>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Inputs &amp; Control</h3>
+            <div class="bit-row">
+              <div class="bit-group">
+                <label>D1</label>
+                <button class="bit-toggle on" data-pipo-bit="0">1</button>
+              </div>
+              <div class="bit-group">
+                <label>D2</label>
+                <button class="bit-toggle" data-pipo-bit="1">0</button>
+              </div>
+              <div class="bit-group">
+                <label>D3</label>
+                <button class="bit-toggle on" data-pipo-bit="2">1</button>
+              </div>
+              <div class="bit-group">
+                <label>D4</label>
+                <button class="bit-toggle on" data-pipo-bit="3">1</button>
+              </div>
+            </div>
+            <div class="control-row">
+              <div class="bit-group">
+                <label>!CLR (Active Low)</label>
+                <button id="pipo-clr" class="bit-toggle on">1</button>
+              </div>
+              <button id="pipo-clk" class="btn btn-primary">Pulse CLK (0 → 1)</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Register Output (Q1–Q4)</h3>
+            <div class="led-row" id="pipo-leds">
+              <div class="led on"><span>Q1</span><strong>1</strong></div>
+              <div class="led"><span>Q2</span><strong>0</strong></div>
+              <div class="led on"><span>Q3</span><strong>1</strong></div>
+              <div class="led on"><span>Q4</span><strong>1</strong></div>
+            </div>
+            <p class="mono-readout" id="pipo-status">Latched: [1 0 1 1] (CLR=1)</p>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Simulation Trace</h3>
+          <table class="data-table">
+            <thead>
+              <tr><th>#</th><th>Input (D1–D4)</th><th>!CLR</th><th>CLK</th><th>Output (Q1–Q4)</th></tr>
+            </thead>
+            <tbody id="pipo-log"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- EXP 2 -->
+      <section id="exp2" class="exp-panel">
+        <header class="panel-header">
+          <div>
+            <span class="pill">Experiment 2</span>
+            <h2>4-bit Common Bus System</h2>
+            <p>4-to-1 Multiport Switch selecting among four 4-bit registers (A, B, C, D) via selection lines S1, S0.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Selection Lines &amp; Registers</h3>
+            <div class="control-row">
+              <div class="bit-group">
+                <label>S1</label>
+                <button id="bus-s1" class="bit-toggle on">1</button>
+              </div>
+              <div class="bit-group">
+                <label>S0</label>
+                <button id="bus-s0" class="bit-toggle">0</button>
+              </div>
+              <div class="mono-readout">Address = <strong id="bus-addr">2</strong></div>
+            </div>
+            <div class="reg-list" id="bus-regs">
+              <div class="reg-item" data-reg="0"><span>Reg A (00)</span><input type="text" value="1011" maxlength="4" /></div>
+              <div class="reg-item" data-reg="1"><span>Reg B (01)</span><input type="text" value="1001" maxlength="4" /></div>
+              <div class="reg-item active" data-reg="2"><span>Reg C (10)</span><input type="text" value="1000" maxlength="4" /></div>
+              <div class="reg-item" data-reg="3"><span>Reg D (11)</span><input type="text" value="0011" maxlength="4" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Common Bus Output</h3>
+            <div class="led-row" id="bus-leds"></div>
+            <p class="mono-readout" id="bus-readout"></p>
+            <table class="data-table compact">
+              <thead><tr><th>S1</th><th>S0</th><th>Addr</th><th>Register</th><th>Bus Out</th></tr></thead>
+              <tbody id="bus-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXP 3 -->
+      <section id="exp3" class="exp-panel">
+        <header class="panel-header">
+          <div>
+            <span class="pill">Experiment 3</span>
+            <h2>Main Memory (4×4 RAM &amp; 4×4 ROM)</h2>
+            <p>2-to-4 decoded write-enabled 4×4 RAM and 4×4 Lookup-Table ROM.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Part A: 4×4 RAM</h3>
+            <div class="control-row">
+              <div class="bit-group"><label>WE</label><button id="ram-we" class="bit-toggle on">1</button></div>
+              <div class="bit-group"><label>Write A1</label><button id="ram-a1" class="bit-toggle">0</button></div>
+              <div class="bit-group"><label>Write A0</label><button id="ram-a0" class="bit-toggle on">1</button></div>
+              <div class="bit-group"><label>New Data</label><input id="ram-newdata" class="bin-input" value="0011" maxlength="4" /></div>
+              <button id="ram-step" class="btn btn-primary">Clock Write</button>
+            </div>
+            <div class="control-row">
+              <div class="bit-group"><label>Read S1</label><button id="ram-s1" class="bit-toggle">0</button></div>
+              <div class="bit-group"><label>Read S0</label><button id="ram-s0" class="bit-toggle on">1</button></div>
+              <div class="mono-readout">Read Out: <strong id="ram-out">[0 0 0 0]</strong></div>
+            </div>
+            <table class="data-table compact">
+              <thead><tr><th>Cell</th><th>Addr (A1 A0)</th><th>Stored 4-bit Data</th></tr></thead>
+              <tbody id="ram-grid"></tbody>
+            </table>
+          </div>
+
+          <div class="card">
+            <h3>Part B: 4×4 ROM</h3>
+            <div class="control-row">
+              <div class="bit-group"><label>A1</label><button id="rom-a1" class="bit-toggle on">1</button></div>
+              <div class="bit-group"><label>A0</label><button id="rom-a0" class="bit-toggle">0</button></div>
+              <div class="mono-readout">ROM Out: <strong id="rom-out">[1 0 1 0]</strong></div>
+            </div>
+            <table class="data-table compact">
+              <thead><tr><th>ROM Cell</th><th>A1 A0</th><th>Stored Constant</th></tr></thead>
+              <tbody id="rom-grid"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXP 4 -->
+      <section id="exp4" class="exp-panel">
+        <header class="panel-header">
+          <div>
+            <span class="pill">Experiment 4</span>
+            <h2>Cache Memory Mapping Techniques</h2>
+            <p>Address bit-field decomposition for Direct, Associative, and N-Way Set-Associative caches.</p>
+          </div>
+          <button id="cache-reset" class="btn btn-sm">Reset to Handout (2 GB / 8 MB / 128 B / 4-way)</button>
+        </header>
+
+        <div class="card">
+          <div class="form-grid">
+            <label>Main Memory
+              <select id="cache-main">
+                <option value="536870912">512 MB</option>
+                <option value="1073741824">1 GB</option>
+                <option value="2147483648" selected>2 GB</option>
+                <option value="4294967296">4 GB</option>
+                <option value="17179869184">16 GB</option>
+              </select>
+            </label>
+            <label>Cache Size
+              <select id="cache-size">
+                <option value="1048576">1 MB</option>
+                <option value="4194304">4 MB</option>
+                <option value="8388608" selected>8 MB</option>
+                <option value="16777216">16 MB</option>
+                <option value="67108864">64 MB</option>
+              </select>
+            </label>
+            <label>Block Size
+              <select id="cache-block">
+                <option value="32">32 B</option>
+                <option value="64">64 B</option>
+                <option value="128" selected>128 B</option>
+                <option value="256">256 B</option>
+                <option value="512">512 B</option>
+              </select>
+            </label>
+            <label>Set Associativity
+              <select id="cache-ways">
+                <option value="2">2-Way</option>
+                <option value="4" selected>4-Way</option>
+                <option value="8">8-Way</option>
+                <option value="16">16-Way</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div id="cache-results" class="cache-results"></div>
+      </section>
+
+      <!-- EXP 5 -->
+      <section id="exp5" class="exp-panel">
+        <header class="panel-header">
+          <div>
+            <span class="pill">Experiment 5</span>
+            <h2>Basic I/O Interface</h2>
+            <p>Address decoding (A1, A0), 4-device data bus multiplexing, and control-gated output display.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Address &amp; Control</h3>
+            <div class="control-row">
+              <div class="bit-group"><label>A1</label><button id="io-a1" class="bit-toggle">0</button></div>
+              <div class="bit-group"><label>A0</label><button id="io-a0" class="bit-toggle on">1</button></div>
+              <div class="bit-group"><label>Control</label><button id="io-ctrl" class="bit-toggle on">1</button></div>
+              <div class="mono-readout">Selected: <strong id="io-sel-label">IO_2 (Addr 1)</strong></div>
+            </div>
+            <div class="reg-list" id="io-devices">
+              <div class="reg-item" data-io="0"><span>IO_1 (00)</span><input type="text" value="1100" maxlength="4" /></div>
+              <div class="reg-item active" data-io="1"><span>IO_2 (01)</span><input type="text" value="0011" maxlength="4" /></div>
+              <div class="reg-item" data-io="2"><span>IO_3 (10)</span><input type="text" value="1010" maxlength="4" /></div>
+              <div class="reg-item" data-io="3"><span>IO_4 (11)</span><input type="text" value="0101" maxlength="4" /></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Enabled Output Display</h3>
+            <div class="led-row" id="io-leds"></div>
+            <p class="mono-readout" id="io-status"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXP 6 -->
+      <section id="exp6" class="exp-panel">
+        <header class="panel-header">
+          <div>
+            <span class="pill">Experiment 6</span>
+            <h2>Interrupt-Driven I/O (Software Polling)</h2>
+            <p>3 devices asserting IRQs (Period 12s, Width 10%, Phase 2s/4s/6s) with CPU ISR &amp; polling ACK waveforms.</p>
+          </div>
+          <div class="presets">
+            <button class="btn btn-sm" data-irq-t="0.5">0.5s</button>
+            <button class="btn btn-sm" data-irq-t="2.1">2.1s</button>
+            <button class="btn btn-sm" data-irq-t="4.1">4.1s</button>
+            <button class="btn btn-sm" data-irq-t="6.1">6.1s</button>
+            <button class="btn btn-sm" data-irq-t="8.5">8.5s</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="control-row">
+            <button id="irq-play" class="btn btn-primary">Play</button>
+            <label class="slider-label">Time: <strong id="irq-time-val">2.10s</strong>
+              <input id="irq-slider" type="range" min="0" max="12" step="0.05" value="2.1" />
+            </label>
+          </div>
+          <canvas id="irq-canvas" width="900" height="280"></canvas>
+          <div class="led-row compact" id="irq-state"></div>
+        </div>
+      </section>
+
+      <!-- EXP 7 -->
+      <section id="exp7" class="exp-panel">
+        <header class="panel-header">
+          <div>
+            <span class="pill">Experiment 7</span>
+            <h2>8-Operation Arithmetic Logic Unit (ALU)</h2>
+            <p>8-bit unsigned (uint8) ALU supporting AND, OR, XOR, NOT, Add, Sub, Mul, Div.</p>
+          </div>
+        </header>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Operands &amp; Opcode (S2 S1 S0)</h3>
+            <div class="form-grid two">
+              <label>Operand A (0–255)
+                <input id="alu-a" type="number" min="0" max="255" value="4" />
+              </label>
+              <label>Operand B (0–255)
+                <input id="alu-b" type="number" min="0" max="255" value="3" />
+              </label>
+            </div>
+            <div class="control-row">
+              <div class="bit-group"><label>S2</label><button id="alu-s2" class="bit-toggle on">1</button></div>
+              <div class="bit-group"><label>S1</label><button id="alu-s1" class="bit-toggle on">1</button></div>
+              <div class="bit-group"><label>S0</label><button id="alu-s0" class="bit-toggle">0</button></div>
+            </div>
+            <div class="alu-result-box">
+              <div id="alu-op-name" class="alu-op-title">Multiplication (A × B)</div>
+              <div id="alu-dec" class="alu-dec">12</div>
+              <div id="alu-bin" class="mono-readout">00001100 (0x0C)</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>All 8 Operations</h3>
+            <table class="data-table compact">
+              <thead><tr><th>S2 S1 S0</th><th>Operation</th><th>Decimal</th><th>8-bit Binary</th></tr></thead>
+              <tbody id="alu-table"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXP 8 -->
+      <section id="exp8" class="exp-panel">
+        <header class="panel-header">
+          <div>
+            <span class="pill">Experiment 8</span>
+            <h2>Booth's Multiplication Algorithm</h2>
+            <p>Signed two's-complement multiplication with arithmetic right shift trace (A, Q, Q₋₁).</p>
+          </div>
+          <div class="presets">
+            <button class="btn btn-sm" data-booth="6,5,4">+6 × +5</button>
+            <button class="btn btn-sm" data-booth="-6,5,4">-6 × +5</button>
+            <button class="btn btn-sm" data-booth="-6,-5,4">-6 × -5</button>
+            <button class="btn btn-sm" data-booth="-12,11,8">-12 × +11 (8-bit)</button>
+          </div>
+        </header>
+
+        <div class="card">
+          <div class="form-grid">
+            <label>Multiplicand (M)
+              <input id="booth-m" type="number" value="6" />
+            </label>
+            <label>Multiplier (Q)
+              <input id="booth-q" type="number" value="5" />
+            </label>
+            <label>Bit Width (n)
+              <select id="booth-n">
+                <option value="4" selected>4-bit</option>
+                <option value="8">8-bit</option>
+              </select>
+            </label>
+            <div class="btn-align">
+              <button id="booth-run" class="btn btn-primary">Compute Trace</button>
+            </div>
+          </div>
+          <p id="booth-summary" class="mono-readout"></p>
+          <table class="data-table">
+            <thead><tr><th>Register A</th><th>Register Q</th><th>Q₋₁</th><th>Operation</th></tr></thead>
+            <tbody id="booth-trace"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

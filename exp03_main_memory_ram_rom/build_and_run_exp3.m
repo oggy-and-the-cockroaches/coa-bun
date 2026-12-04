@@ -111,6 +111,7 @@ fprintf('\n=== Experiment 3a: RAM Write & Read Verification (Input = [0 0 1 1]) 
 fprintf('WE | A1 | A0 | Enable Cell | Read (S1,S0) | Observed Output\n');
 fprintf('---+----+----+-------------+--------------+----------------\n');
 writeTests = [1 0 0; 1 0 1; 1 1 0; 1 1 1; 0 0 1];
+expectedRAM = [0 0 1 1; 0 0 1 1; 0 0 1 1; 0 0 1 1; 0 0 0 0];
 for k = 1:size(writeTests, 1)
     we = writeTests(k,1); a1 = writeTests(k,2); a0 = writeTests(k,3);
     set_param([ramName '/WE'], 'Value', num2str(we));
@@ -119,7 +120,8 @@ for k = 1:size(writeTests, 1)
     set_param([ramName '/S1'], 'Value', num2str(a1));
     set_param([ramName '/S0'], 'Value', num2str(a0));
     simOut = sim(ramName);
-    y = simOut.logsout.getElement('RAM_Out').Values.Data(end, :);
+    y = double(simOut.logsout.getElement('RAM_Out').Values.Data(end, :));
+    assert(isequal(y, expectedRAM(k, :)), 'Exp 3a RAM mismatch at case %d', k);
     cellIdx = 2*a1 + a0;
     if we == 1, enStr = sprintf('Cell %d', cellIdx); else, enStr = 'None (Hold)'; end
     fprintf('%-2d | %-2d | %-2d | %-11s | (%d,%d)        | [%d %d %d %d]\n', ...
@@ -179,11 +181,13 @@ fprintf('\n=== Experiment 3b: ROM Read Verification ===\n');
 fprintf('A1 | A0 | Address | ROM Cell | Output\n');
 fprintf('---+----+---------+----------+----------------\n');
 romCases = [0 0; 0 1; 1 0; 1 1];
+expectedROM = [1 0 0 0; 1 0 0 1; 1 0 1 0; 1 0 1 1];
 for k = 1:4
     set_param([romName '/A1'], 'Value', num2str(romCases(k,1)));
     set_param([romName '/A0'], 'Value', num2str(romCases(k,2)));
     simOut = sim(romName);
-    y = simOut.logsout.getElement('ROM_Out').Values.Data(end, :);
+    y = double(simOut.logsout.getElement('ROM_Out').Values.Data(end, :));
+    assert(isequal(y, expectedROM(k, :)), 'Exp 3b ROM mismatch at case %d', k);
     addr = 2*romCases(k,1) + romCases(k,2);
     fprintf('%-2d | %-2d | %-7d | ROM %-4d | [%d %d %d %d]\n', ...
         romCases(k,1), romCases(k,2), addr, addr, y(1), y(2), y(3), y(4));

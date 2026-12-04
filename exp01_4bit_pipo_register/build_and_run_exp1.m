@@ -1,12 +1,14 @@
 % Build and simulate Experiment 1: 4-bit PIPO Register in Simulink
-% Saves model to exp1_pipo_register.slx
+% Saves model to exp1_pipo_register_sim.slx
 
+outDir = fileparts(mfilename('fullpath'));
 modelName = 'exp1_pipo_register_sim';
+modelPath = fullfile(outDir, [modelName '.slx']);
 if bdIsLoaded(modelName)
     close_system(modelName, 0);
 end
-if exist([modelName '.slx'], 'file')
-    delete([modelName '.slx']);
+if exist(modelPath, 'file')
+    delete(modelPath);
 end
 
 load_system('simulink');
@@ -76,7 +78,7 @@ set_param(muxPorts.Outport(1), 'DataLogging', 'on', ...
     'DataLoggingNameMode', 'Custom', 'DataLoggingName', 'Q_out');
 
 set_param(modelName, 'SignalLogging', 'on', 'SignalLoggingName', 'logsout');
-save_system(modelName);
+save_system(modelName, modelPath);
 
 % Run verification across test vectors
 test_cases = [
@@ -102,6 +104,8 @@ for k = 1:size(test_cases, 1)
     simOut = sim(modelName);
     sig = simOut.logsout.getElement('Q_out').Values.Data;
     qFinal = double(sig(end, :));
+    expectedQ = test_cases(k, 1:4) * test_cases(k, 5);
+    assert(isequal(qFinal, expectedQ), 'Exp 1 mismatch at case %d', k);
 
     fprintf('%-6d | %d  %d  %d  %d   | %-5d | %d  %d  %d  %d\n', ...
         k, test_cases(k,1), test_cases(k,2), test_cases(k,3), test_cases(k,4), ...
@@ -113,5 +117,6 @@ for i = 1:4
     set_param(sprintf('%s/D%d', modelName, i), 'Value', num2str(dVals(i)));
 end
 set_param([modelName '/CLR'], 'Value', '1');
-save_system(modelName);
-fprintf('\nModel saved: %s.slx\n', fullfile(pwd, modelName));
+save_system(modelName, modelPath);
+close_system(modelName, 0);
+fprintf('\nModel saved: %s\n', modelPath);

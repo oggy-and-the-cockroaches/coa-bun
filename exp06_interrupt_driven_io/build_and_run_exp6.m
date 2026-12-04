@@ -105,11 +105,21 @@ d2  = double(simOut.logsout.getElement('D2_ID').Values.Data);
 d3  = double(simOut.logsout.getElement('D3_ID').Values.Data);
 
 sampleTimes = [0.5, 2.1, 4.1, 6.1, 8.5];
+expectedIRQ = [
+    0 0 0 0 0;
+    1 1 1 0 0;
+    1 1 0 1 0;
+    1 1 0 0 1;
+    0 0 0 0 0
+];
 fprintf('\n=== Experiment 6: Interrupt-Driven I/O (Software Polling) ===\n');
 fprintf('Time(s) | Common_IRQ | ISR_Active | D1_ID/ACK1 | D2_ID/ACK2 | D3_ID/ACK3\n');
 fprintf('--------+------------+------------+------------+------------+-----------\n');
-for ts = sampleTimes
+for i = 1:numel(sampleTimes)
+    ts = sampleTimes(i);
     [~, idx] = min(abs(t - ts));
+    row = [irq(idx), isr(idx), d1(idx), d2(idx), d3(idx)];
+    assert(isequal(row, expectedIRQ(i, :)), 'Exp 6 mismatch at t=%.1f', ts);
     fprintf('%-7.1f | %-10d | %-10d | %-10d | %-10d | %-10d\n', ...
         t(idx), irq(idx), isr(idx), d1(idx), d2(idx), d3(idx));
 end

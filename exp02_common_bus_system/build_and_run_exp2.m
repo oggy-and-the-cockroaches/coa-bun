@@ -72,6 +72,7 @@ save_system(modelName, modelPath);
 
 % Verify all 4 combinations
 cases = [0 0; 0 1; 1 0; 1 1];
+expectedBus = [1 0 1 1; 1 0 0 1; 1 0 0 0; 0 0 1 1];
 regNames = {'A', 'B', 'C', 'D'};
 fprintf('\n=== Experiment 2: Common Bus System ===\n');
 fprintf('%-4s | %-3s | %-3s | %-7s | %-8s | %-15s\n', ...
@@ -82,7 +83,8 @@ for k = 1:4
     set_param([modelName '/S1'], 'Value', num2str(cases(k,1)));
     set_param([modelName '/S0'], 'Value', num2str(cases(k,2)));
     simOut = sim(modelName);
-    y = simOut.logsout.getElement('Bus_Out').Values.Data(end, :);
+    y = double(simOut.logsout.getElement('Bus_Out').Values.Data(end, :));
+    assert(isequal(y, expectedBus(k, :)), 'Exp 2 bus mismatch for case %d', k);
     addr = 2*cases(k,1) + cases(k,2);
     fprintf('%-4d | %-3d | %-3d | %-7d | %-8s | [%d %d %d %d]\n', ...
         k, cases(k,1), cases(k,2), addr, regNames{k}, y(1), y(2), y(3), y(4));

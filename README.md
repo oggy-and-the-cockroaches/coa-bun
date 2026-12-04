@@ -1,6 +1,27 @@
-# COA Lab Experiments (1–8) — MATLAB & Simulink
+# COA Lab Experiments (1–8) — MATLAB, Simulink & Interactive Web Simulator
 
-Implementations and verified simulation results for Experiments 1–8 from `COA_Lab_Handout_Complete.pdf` (Course Code: `CSEL204`), built and tested on **MATLAB / Simulink R2026b**.
+Implementations, automated assertions, and verified simulation results for Experiments 1–8 from `COA_Lab_Handout_Complete.pdf` (Course Code: `CSEL204`), built and tested on **MATLAB / Simulink R2026b**, plus a zero-dependency **Interactive Web Lab Simulator** in [`docs/`](docs/index.html) for GitHub Pages / offline browser use.
+
+## Quick Start
+
+### 1. Run Full MATLAB & Simulink Verification Suite
+```powershell
+matlab -batch "verify_all"
+```
+To run only the pure-MATLAB experiments (without Simulink):
+```powershell
+matlab -batch "verify_all(false)"
+```
+
+### 2. Interactive Web Simulator (No MATLAB Required)
+Open [`docs/index.html`](docs/index.html) directly in any modern browser (or serve via GitHub Pages) to interactively simulate all 8 experiments:
+- Toggle PIPO register bits, `!CLR`, and clock pulses
+- Switch Common Bus selection lines (`S1`, `S0`) and edit registers `A–D`
+- Read/write `4×4` RAM and inspect `4×4` ROM
+- Compute Cache Memory bit-fields with visual address breakdown bars
+- Test Basic I/O address decoding and control gating
+- Scrub/animate Interrupt-Driven I/O polling waveforms on a live canvas
+- Run all 8 `uint8` ALU operations and step through Booth's Multiplication trace
 
 ## Experiments Index
 
